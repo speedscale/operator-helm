@@ -35,7 +35,7 @@ cloudProvider: ""
 # Speedscale default component image settings
 image:
   registry: gcr.io/speedscale
-  tag: v2.5.1505
+  tag: v2.5.1544
   # Always, IfNotPresent or Never. Empty follows the image tag, as Kubernetes does: a version tag is pulled
   # only when the node does not have it, and latest is pulled every time.
   pullPolicy: ""
@@ -47,7 +47,7 @@ image:
 # Individual tags to be used by specific components. If specified here, the operator will use the given tag
 # when creating resources with that component. If not specified, the above default is used.
 imageTags:
-  nettap: v0.1.109
+  nettap: v0.1.110
 
 # Log level for Speedscale components.
 logLevel: "info"
@@ -314,10 +314,17 @@ replayComponents:
         cpu: 500m
         memory: 250M
 
-# enable ebpf-based, proxyless traffic capture. To configure, change the capture targets list below to
-# the desired namespace and pod selector
+# enable the capture DaemonSet for proxyless traffic capture through eBPF and the Java agent. To configure
+# eBPF capture, change the capture targets list below to the desired namespace and pod selector
 ebpf:
   enabled: true
+  # Ingest eBPF and Java agent capture through netdissect over NATS instead of goproxy reading nettap's
+  # socket. Java workloads pick up a change only when they restart.
+  netdissect: false
+  # Capture only Java agent workloads, dropping the privileged eBPF container and its host access from the
+  # DaemonSet. Requires netdissect. Java workloads injected under an earlier chart version must restart to
+  # keep capturing.
+  javaAgentOnly: false
   # nettap uses file capabilities to load BPF programs and inspect other processes without UID 0.
   nettap:
     capture:
@@ -338,6 +345,7 @@ ebpf:
         privileged: false
         runAsGroup: 2102
         runAsUser: 2102
+    # goproxy reading nettap's socket, used only when netdissect is off
     ingest:
       podSecurityContext:
         allowPrivilegeEscalation: true
@@ -477,7 +485,7 @@ namespaced:
 
   image:
     registry: gcr.io/speedscale
-    tag: "v2.5.1505"
+    tag: "v2.5.1544"
     pullPolicy: Always
     # References to pre-existing image pull Secrets, e.g. [{name: my-regcred}].
     pullSecrets: []

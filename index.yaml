@@ -5,6 +5,46 @@ entries:
       catalog.cattle.io/certified: partner
       catalog.cattle.io/display-name: Speedscale Operator
       catalog.cattle.io/release-name: speedscale-operator
+      speedscale.com/operator-images: '{"operator": "gcr.io/speedscale/operator@sha256:5bd1f71b0a40d37d6c5c6e54f6bc580b67e20f4edf562ec6fc23994729d8b159",
+        "inspector": "gcr.io/speedscale/inspector@sha256:d0d58cf8320b4e82352c878e0c2e8e16f43b63afe845679a686d283cc8b2af5b",
+        "forwarder": "gcr.io/speedscale/forwarder@sha256:b920103afb7fd0a093a74b5bad52915ba8229b5595ac26cdd5a351b842e6888d",
+        "collector": "gcr.io/speedscale/collector@sha256:e155029ff3f419e764ff4775bd09e34a1d446aba1d7efedc4dd4270a14d50779",
+        "generator": "gcr.io/speedscale/generator@sha256:f16edacfd1c25cead3c7450d833d7c480553c03302d0707f51659238bdccb567",
+        "responder": "gcr.io/speedscale/responder@sha256:3c6d49ce701a49cb725f908eb2590c7effec24de754b26b1ccedf911c097749d",
+        "goproxy": "gcr.io/speedscale/goproxy@sha256:b74a15c8bdff59fd7162ec7b2e8aa251b457cbbab83d04c4bf7a20377ebadce1",
+        "nettap": "gcr.io/speedscale/nettap@sha256:43aedd4f52fdfb4411393d2c908a1f6cb6b066d40760fbb40a8dd4fb34eb8add"}'
+      speedscale.com/operator-release-keys: '["29neKZX4THWSuO42SHYzATFQYiWYTPSlJ0FJ312mE58="]'
+      speedscale.com/operator-upgrade-contract: "2"
+    apiVersion: v1
+    appVersion: 2.5.1544
+    created: "2026-12-03T19:43:50.29763918Z"
+    description: Stress test your APIs with real world scenarios.  Collect and replay
+      traffic without scripting.
+    digest: bbd7a9890de37725d9efe48481a7ecc711eab8913d8b1ff232590afbfa4148cb
+    home: https://speedscale.com
+    icon: https://raw.githubusercontent.com/speedscale/assets/main/logo/gold_logo_only.png
+    keywords:
+    - speedscale
+    - test
+    - testing
+    - regression
+    - reliability
+    - load
+    - replay
+    - network
+    - traffic
+    kubeVersion: '>= 1.17.0-0'
+    maintainers:
+    - email: support@speedscale.com
+      name: Speedscale Support
+    name: speedscale-operator
+    urls:
+    - https://speedscale.github.io/operator-helm/charts/speedscale-operator-2.5.1544.tgz
+    version: 2.5.1544
+  - annotations:
+      catalog.cattle.io/certified: partner
+      catalog.cattle.io/display-name: Speedscale Operator
+      catalog.cattle.io/release-name: speedscale-operator
       speedscale.com/operator-images: '{"operator": "gcr.io/speedscale/operator@sha256:8cf38bd28d7723d4045a3cae14c12e49bc6e834baf1388e1e25a64af1a3178f8",
         "inspector": "gcr.io/speedscale/inspector@sha256:3b4c0ca4ab6141dac4acc61fc72e6f96f7ef6407d4c4a31221daacd883e9b497",
         "forwarder": "gcr.io/speedscale/forwarder@sha256:72ff1e5eb28c4e1e5fdc2266ab943c2b445e0426bd409937677d3bba7004eb71",
