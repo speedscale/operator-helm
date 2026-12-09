@@ -35,7 +35,7 @@ cloudProvider: ""
 # Speedscale default component image settings
 image:
   registry: gcr.io/speedscale
-  tag: v2.5.1553
+  tag: v2.5.1577
   # Always, IfNotPresent or Never. Empty follows the image tag, as Kubernetes does: a version tag is pulled
   # only when the node does not have it, and latest is pulled every time.
   pullPolicy: ""
@@ -47,7 +47,7 @@ image:
 # Individual tags to be used by specific components. If specified here, the operator will use the given tag
 # when creating resources with that component. If not specified, the above default is used.
 imageTags:
-  nettap: v0.1.111
+  nettap: v0.1.113
 
 # Log level for Speedscale components.
 logLevel: "info"
@@ -190,6 +190,13 @@ disableSidecarSmartReverseDNS: false
 # which rejects a container that declares CPU/memory but leaves ephemeral-storage unset. Leave this off
 # elsewhere - it adds a real storage request to workloads that previously made none.
 ensureMinimumEphemeralStorage: false
+
+# Re-inject workloads left on old sidecar or Java agent images. A workload changed while the operator
+# restarts (for example during an upgrade) is admitted without injection and keeps its old images. With this
+# on, the operator finds these at startup and re-injects them one at a time, waiting for each rollout and
+# stopping at the first that fails. After an operator upgrade this restarts EVERY workload with an injected
+# sidecar or Java agent that does not pin its image tag. Off, the operator does nothing extra.
+restartStaleWorkloads: false
 
 # Operator settings. These limits are recommended unless you have a cluster
 # with a very large number of workloads (for eg. 10k+ deployments, replicasets, etc.).
@@ -336,7 +343,6 @@ ebpf:
           add:
           - BPF
           - PERFMON
-          - NET_ADMIN
           - SYS_ADMIN
           - SYS_PTRACE
           - SYS_RESOURCE
@@ -485,7 +491,7 @@ namespaced:
 
   image:
     registry: gcr.io/speedscale
-    tag: "v2.5.1553"
+    tag: "v2.5.1577"
     pullPolicy: Always
     # References to pre-existing image pull Secrets, e.g. [{name: my-regcred}].
     pullSecrets: []
