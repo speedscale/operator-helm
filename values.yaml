@@ -35,7 +35,7 @@ cloudProvider: ""
 # Speedscale default component image settings
 image:
   registry: gcr.io/speedscale
-  tag: v2.5.1577
+  tag: v2.5.1598
   # Always, IfNotPresent or Never. Empty follows the image tag, as Kubernetes does: a version tag is pulled
   # only when the node does not have it, and latest is pulled every time.
   pullPolicy: ""
@@ -471,6 +471,23 @@ namespaced:
   #     SPEEDSCALE_API_KEY: <key>
   apiKeySecret: "speedscale-apikey"
 
+  # Air-gapped installation. Name a PRE-EXISTING Secret that holds the signed
+  # Speedscale license file under the key "license"; this chart never creates it:
+  #   kubectl create secret generic speedscale-license --from-file=license=<file>
+  # Air-gapped mode is switched on by the license's air-gapped entitlement, never
+  # by a value here. With a license Secret named, the chart mounts it into the
+  # forwarder and replay coordinator, references no API key Secret, renders the
+  # filter and DLP rule ConfigMaps the forwarder requires, and requires
+  # forwarder.primaryTransport=byoc and inspector.enabled=false. The tenant
+  # identity comes from the license, so the tenant values below may stay empty.
+  airGapped:
+    licenseSecret: ""
+    # The rules the forwarder applies, as protojson. Empty uses Speedscale's
+    # standard filter and DLP rules. Author your own with proxymock's rule
+    # editors and pass them with --set-file airGapped.filterRules=filter.json.
+    filterRules: ""
+    dlpRules: ""
+
   # Shared per-install instance id. It becomes PROCESS_ID in BOTH the forwarder
   # and inspector ConfigMaps, which the parity harness asserts must match
   # (operator/controlplane/parity/invariants.go), and INSTANCE_ID in the replay
@@ -491,7 +508,7 @@ namespaced:
 
   image:
     registry: gcr.io/speedscale
-    tag: "v2.5.1577"
+    tag: "v2.5.1598"
     pullPolicy: Always
     # References to pre-existing image pull Secrets, e.g. [{name: my-regcred}].
     pullSecrets: []
@@ -610,6 +627,10 @@ namespaced:
     resyncInterval: "10s"
     # How long provisioning a replay's components may take.
     provisioningTimeout: "1m0s"
+    # ClusterIP of the cluster DNS Service (kubectl -n kube-system get svc kube-dns). MongoDB replays
+    # forward through it, and this installation cannot read kube-system to find it. Empty tries the
+    # coordinator's resolv.conf nameserver, then 10.96.0.10, and fails the replay if neither answers.
+    clusterDNSIP: ""
     # Grant the coordinator coordination.k8s.io Lease access. Off by default: the
     # single-replica deployment does not need one. Turn it on only alongside a
     # leader-elected coordinator.
@@ -775,6 +796,11 @@ namespaced:
     # Extra ingress peers permitted to reach the forwarder, as NetworkPolicyPeer
     # objects. Instrumented workloads in OTHER namespaces need an entry here.
     extraForwarderIngressFrom: []
+    # Air-gapped installs only. The forwarder's policy then allows no egress to
+    # Speedscale cloud: only DNS, pods in this namespace and these extra
+    # NetworkPolicyEgressRule entries, e.g. the bucket or OpenTelemetry Collector
+    # in another namespace.
+    extraForwarderEgress: []
 
   # Optional PodDisruptionBudgets for the control-plane deployments. Off by
   # default: at replicas=1 a PDB blocks node drains rather than protecting
