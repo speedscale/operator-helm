@@ -35,7 +35,7 @@ cloudProvider: ""
 # Speedscale default component image settings
 image:
   registry: gcr.io/speedscale
-  tag: v2.5.1598
+  tag: v2.5.1616
   # Always, IfNotPresent or Never. Empty follows the image tag, as Kubernetes does: a version tag is pulled
   # only when the node does not have it, and latest is pulled every time.
   pullPolicy: ""
@@ -47,7 +47,7 @@ image:
 # Individual tags to be used by specific components. If specified here, the operator will use the given tag
 # when creating resources with that component. If not specified, the above default is used.
 imageTags:
-  nettap: v0.1.113
+  nettap: v0.1.114
 
 # Log level for Speedscale components.
 logLevel: "info"
@@ -58,13 +58,8 @@ namespaceSelector: []
 # Filter Rule to apply to the Speedscale Forwarder
 filterRule: "standard"
 
-# Data Loss Prevention settings.
-dlp:
-  # Instructs operator to enable data loss prevention features
-  enabled: false
-
-  # Configuration for data loss prevention
-  config: "standard"
+# Omit either field to use the fresh or installed policy.
+dlp: {}
 
 # If the operator pod/webhooks need to be on the host network.
 # This is only needed if the control plane cannot connect directly to a pod
@@ -483,8 +478,10 @@ namespaced:
   airGapped:
     licenseSecret: ""
     # The rules the forwarder applies, as protojson. Empty uses Speedscale's
-    # standard filter and DLP rules. Author your own with proxymock's rule
-    # editors and pass them with --set-file airGapped.filterRules=filter.json.
+    # standard filter rule, and the llm-keys DLP profile when dlp.config is
+    # llm-keys or the standard DLP rule otherwise. Author your own with
+    # proxymock's rule editors and pass them with
+    # --set-file airGapped.filterRules=filter.json.
     filterRules: ""
     dlpRules: ""
 
@@ -508,15 +505,13 @@ namespaced:
 
   image:
     registry: gcr.io/speedscale
-    tag: "v2.5.1598"
+    tag: "v2.5.1616"
     pullPolicy: Always
     # References to pre-existing image pull Secrets, e.g. [{name: my-regcred}].
     pullSecrets: []
 
-  # Data Loss Prevention settings.
-  dlp:
-    enabled: false
-    config: "standard"
+  # Omit either field to use the fresh or installed policy.
+  dlp: {}
 
   # Applied to the ObjectMeta of every resource this chart renders, and to pod
   # templates. Never to a label selector.
