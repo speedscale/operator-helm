@@ -35,7 +35,7 @@ cloudProvider: ""
 # Speedscale default component image settings
 image:
   registry: gcr.io/speedscale
-  tag: v2.5.1624
+  tag: v2.5.1643
   # Always, IfNotPresent or Never. Empty follows the image tag, as Kubernetes does: a version tag is pulled
   # only when the node does not have it, and latest is pulled every time.
   pullPolicy: ""
@@ -251,6 +251,8 @@ forwarder:
 dashboardAccess: true
 # Provides access WITHIN the cluster for Speedscale to mount secrets for use as variables during tests. These secrets never leave the cluster.
 # An empty list means access to all secrets.
+# A non-empty list also stops the operator from creating Secrets, because Kubernetes cannot authorize create by name.
+# Before a replay, create speedscale-apikey and speedscale-certs (and speedscale-jks when the operator namespace has one) in the replay namespace.
 secretAccessList: []
 
 # Inspector settings
@@ -505,7 +507,7 @@ namespaced:
 
   image:
     registry: gcr.io/speedscale
-    tag: "v2.5.1624"
+    tag: "v2.5.1643"
     pullPolicy: Always
     # References to pre-existing image pull Secrets, e.g. [{name: my-regcred}].
     pullSecrets: []
