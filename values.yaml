@@ -35,7 +35,7 @@ cloudProvider: ""
 # Speedscale default component image settings
 image:
   registry: gcr.io/speedscale
-  tag: v2.5.1649
+  tag: v2.5.1672
   # Always, IfNotPresent or Never. Empty follows the image tag, as Kubernetes does: a version tag is pulled
   # only when the node does not have it, and latest is pulled every time.
   pullPolicy: ""
@@ -251,8 +251,10 @@ forwarder:
 dashboardAccess: true
 # Provides access WITHIN the cluster for Speedscale to mount secrets for use as variables during tests. These secrets never leave the cluster.
 # An empty list means access to all secrets.
-# A non-empty list also stops the operator from creating Secrets, because Kubernetes cannot authorize create by name.
-# Before a replay, create speedscale-apikey and speedscale-certs (and speedscale-jks when the operator namespace has one) in the replay namespace.
+# Kubernetes cannot authorize create by name, so with a non-empty list the operator creates only speedscale-apikey,
+# speedscale-certs and speedscale-jks, and only in the namespaces in namespaceSelector. A ValidatingAdmissionPolicy
+# (Kubernetes 1.30+) denies its other Secret creates. Without namespaceSelector or that API, create these Secrets in
+# the replay namespace before a replay. helm template needs --api-versions admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy.
 secretAccessList: []
 
 # Inspector settings
@@ -298,6 +300,28 @@ replayComponents:
         memory: 8G
       requests:
         cpu: 200m
+        memory: 256M
+  # Replays of IBM MQ messages need IBM's Java client, which Speedscale does not ship. Name an image of yours that
+  # has Java 11 or later and the client (com.ibm.mq.allclient.jar or com.ibm.mq.jakarta.client.jar), such as one
+  # built from:
+  #
+  #   FROM eclipse-temurin:21-jre
+  #   COPY com.ibm.mq.allclient.jar /opt/mqm/java/lib/
+  #
+  # It runs beside the generator and responder of replays that have IBM MQ traffic, and nowhere else.
+  ibmmq:
+    # Full image reference. Empty leaves IBM MQ replay off.
+    image: ""
+    # The jar, or the directory that holds it.
+    clientLibrary: /opt/mqm/java/lib
+    # Secrets to pull the image with, as [{name: my-registry}], in the namespace of the replay.
+    imagePullSecrets: []
+    resources:
+      limits:
+        cpu: "1"
+        memory: 1G
+      requests:
+        cpu: 100m
         memory: 256M
   redis:
     # Full image reference; empty preserves the registry and Redis tag settings.
@@ -370,6 +394,11 @@ ebpf:
       requests:
         cpu: 100m
         memory: 256M
+    # Node labels nettap pods require, on top of the built-in OS and architecture node affinity.
+    nodeSelector: {}
+    # Tolerations for nettap pods. Unset tolerates every taint so nettap captures on every node; an empty list
+    # tolerates none.
+    # tolerations: []
   configuration:
     system:
       cgroupv2Path: /host/sys/fs/cgroup
@@ -507,7 +536,7 @@ namespaced:
 
   image:
     registry: gcr.io/speedscale
-    tag: "v2.5.1649"
+    tag: "v2.5.1672"
     pullPolicy: Always
     # References to pre-existing image pull Secrets, e.g. [{name: my-regcred}].
     pullSecrets: []
@@ -665,6 +694,23 @@ namespaced:
     #     - matchLabels:
     #         speedscale.com/replay-generator: "true"
     generatorServiceAccountSelectors: []
+    # Replays of IBM MQ messages need IBM's Java client, which Speedscale does not ship. Name an image of yours that
+    # has Java 11 or later and the client (com.ibm.mq.allclient.jar or com.ibm.mq.jakarta.client.jar). It runs beside
+    # the generator and responder of replays that have IBM MQ traffic, and nowhere else.
+    ibmmq:
+      # Full image reference. Empty leaves IBM MQ replay off.
+      image: ""
+      # The jar, or the directory that holds it.
+      clientLibrary: /opt/mqm/java/lib
+      # Secrets in this namespace to pull the image with, as [{name: my-registry}].
+      imagePullSecrets: []
+      resources:
+        limits:
+          cpu: "1"
+          memory: 1G
+        requests:
+          cpu: 100m
+          memory: 256M
 
   # Traffic capture (sidecar / init container) settings the coordinator hands to
   # workloads it instruments.
