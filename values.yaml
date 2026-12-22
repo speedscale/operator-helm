@@ -35,7 +35,7 @@ cloudProvider: ""
 # Speedscale default component image settings
 image:
   registry: gcr.io/speedscale
-  tag: v2.5.1672
+  tag: v2.5.1677
   # Always, IfNotPresent or Never. Empty follows the image tag, as Kubernetes does: a version tag is pulled
   # only when the node does not have it, and latest is pulled every time.
   pullPolicy: ""
@@ -246,6 +246,8 @@ forwarder:
   #     otel_endpoint: http://otelcol.example.com:4317
   #     filter_rule: standard
   #     dlp_config_id: ""
+  #     # Only for a BYOC bucket collector with byServiceLayout.enabled: one service per request.
+  #     otel_byoc_prefix: false
 
 # Instructs operator to deploy resources necessary to interact with your cluster from the Speedscale dashboard.
 dashboardAccess: true
@@ -536,7 +538,7 @@ namespaced:
 
   image:
     registry: gcr.io/speedscale
-    tag: "v2.5.1672"
+    tag: "v2.5.1677"
     pullPolicy: Always
     # References to pre-existing image pull Secrets, e.g. [{name: my-regcred}].
     pullSecrets: []
