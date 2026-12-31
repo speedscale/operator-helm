@@ -35,7 +35,7 @@ cloudProvider: ""
 # Speedscale default component image settings
 image:
   registry: gcr.io/speedscale
-  tag: v2.5.1695
+  tag: v2.5.1740
   # Always, IfNotPresent or Never. Empty follows the image tag, as Kubernetes does: a version tag is pulled
   # only when the node does not have it, and latest is pulled every time.
   pullPolicy: ""
@@ -47,7 +47,7 @@ image:
 # Individual tags to be used by specific components. If specified here, the operator will use the given tag
 # when creating resources with that component. If not specified, the above default is used.
 imageTags:
-  nettap: v0.1.116
+  nettap: v0.1.118
 
 # Log level for Speedscale components.
 logLevel: "info"
@@ -258,6 +258,10 @@ dashboardAccess: true
 # (Kubernetes 1.30+) denies its other Secret creates. Without namespaceSelector or that API, create these Secrets in
 # the replay namespace before a replay. helm template needs --api-versions admissionregistration.k8s.io/v1/ValidatingAdmissionPolicy.
 secretAccessList: []
+# Names of the ConfigMaps a replay may read through configmap:name/key references. A replay that references any
+# other ConfigMap is refused before it starts. An empty list allows every ConfigMap in the replay's namespace.
+# It does not change RBAC, and replayComponents.responder.mongo_auth_config_maps keeps its own list.
+configMapAccessList: []
 
 # Inspector settings
 inspector:
@@ -336,6 +340,8 @@ replayComponents:
         cpu: 100m
         memory: 100M
   responder:
+    # For MongoDB auth JSON mounts, list approved namespace/name/key references.
+    # mongo_auth_config_maps: [qa/app-settings/appSettings.QA.json]
     resources:
       limits:
         cpu: "1.5"
@@ -538,7 +544,7 @@ namespaced:
 
   image:
     registry: gcr.io/speedscale
-    tag: "v2.5.1695"
+    tag: "v2.5.1740"
     pullPolicy: Always
     # References to pre-existing image pull Secrets, e.g. [{name: my-regcred}].
     pullSecrets: []
@@ -585,7 +591,16 @@ namespaced:
   # Secrets the install may read for test variable substitution. Empty means the
   # inspector gets NO Secret read access at all (this chart never grants blanket
   # Secret access). Names listed here are granted individually, by resourceName.
+  # A replay is refused before it creates anything when a snapshot transform
+  # references a Secret that is not listed.
   secretAccessList: []
+
+  # Names of the ConfigMaps a replay may read through ${{configmap:name/key}}
+  # references. The coordinator refuses a replay that references any other one
+  # before it creates anything. Empty allows every ConfigMap in the release
+  # namespace. It does not change RBAC, and replayRuntime.mongoAuthConfigMaps
+  # keeps its own list.
+  configMapAccessList: []
 
   forwarder:
     enabled: true
@@ -696,6 +711,11 @@ namespaced:
     #     - matchLabels:
     #         speedscale.com/replay-generator: "true"
     generatorServiceAccountSelectors: []
+    # ConfigMap keys the responder may mount to read a MongoDB login from JSON, as namespace/name/key. The
+    # namespace is this installation's. Empty allows none, and a replay that names any other key fails.
+    #
+    #   mongoAuthConfigMaps: [qa/app-settings/appSettings.QA.json]
+    mongoAuthConfigMaps: []
     # Replays of IBM MQ messages need IBM's Java client, which Speedscale does not ship. Name an image of yours that
     # has Java 11 or later and the client (com.ibm.mq.allclient.jar or com.ibm.mq.jakarta.client.jar). It runs beside
     # the generator and responder of replays that have IBM MQ traffic, and nowhere else.

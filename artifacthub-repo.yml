@@ -1,0 +1,5 @@
+repositoryID: bcf7ace4-2019-4491-bc2f-a28fbfa17f57
+ignore:
+  # The operator images for these versions are no longer in the registry.
+  - name: speedscale-operator
+    version: ^2\.([0-2]\.|3\.5$)
